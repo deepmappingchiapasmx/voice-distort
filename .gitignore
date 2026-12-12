@@ -1,0 +1,35 @@
+# Entorno
+.venv/
+venv/
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Datos locales del usuario (no se versionan)
+Proyectos/
+Procesados/
+Demos/
+ajustes.json
+mis_presets.json
+vozloca_error.log
+*.log
+*.bak
+
+# Medios
+*.wav
+*.flac
+*.mp3
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# SO / IDE
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

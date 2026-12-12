@@ -1,0 +1,6 @@
+# Guion de ejemplo — formato: [timecode opcional] PERSONAJE: texto
+NARRADOR: En una ciudad olvidada, un robot despertó.
+ROBOT: Sistema en línea. Busco al villano.
+VILLANO: ¿Me buscabas? Jajaja.
+ARDILLA: ¡Esperen! ¡Yo también quiero salir en la historia!
+NARRADOR: Y así comenzó todo.
