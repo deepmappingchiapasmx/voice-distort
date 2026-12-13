@@ -18,27 +18,115 @@
 
 Manual completo (español): [LEEME.md](LEEME.md).
 
-## Requisitos
+## Instalación paso a paso
 
-- Python 3.11–3.13 (probado con 3.12) con Tkinter.
-- Dependencias: `numpy`, `scipy`, `sounddevice` (PortAudio), `soundfile` (libsndfile). Ver [requirements.txt](requirements.txt).
-- Opcional: **FFmpeg** en el `PATH` para cargar video como pista guía y exportar MP3.
+> **Importante:** VozLoca usa el **micrófono y las bocinas** de tu computadora; no funciona sin una tarjeta de audio. Para transmitir en vivo a Zoom/Discord/OBS necesitas además un cable de audio virtual (ver *Modo podcast*).
 
-## Instalación y uso
+### Opción A · Windows 10/11 (la más fácil)
 
-**Windows:** doble clic en `INICIAR.bat` (crea `.venv` e instala todo la primera vez). Si algo falla, `DIAGNOSTICO.bat`.
+**Paso 1. Instala Python.** Descarga **Python 3.12** de <https://www.python.org/downloads/windows/> (*Windows installer 64-bit*). En la primera pantalla del instalador marca **"Add python.exe to PATH"**. Deja marcada la opción *tcl/tk and IDLE* (viene así por defecto; VozLoca necesita Tkinter). Sirven las versiones 3.11, 3.12 y 3.13.
 
-**Manual (cualquier sistema):**
+**Paso 2. Descarga VozLoca.** Abre <https://github.com/deepmappingchiapasmx/voice-distort>, pulsa **Code → Download ZIP** (o <https://github.com/deepmappingchiapasmx/voice-distort/archive/refs/heads/main.zip>) y **extrae** el ZIP en una carpeta fija, por ejemplo `C:\VozLoca`. Con Git: `git clone https://github.com/deepmappingchiapasmx/voice-distort.git`.
+
+**Paso 3. Haz doble clic en `INICIAR.bat`.** La **primera vez** se abre una ventana negra que: busca Python, crea el entorno `.venv`, actualiza pip e instala `numpy`, `scipy`, `sounddevice` y `soundfile` (necesita Internet y tarda de 1 a 3 minutos). **No la cierres** hasta que desaparezca sola; después se abre VozLoca. Las siguientes veces abre directo.
+
+**Paso 4. Verifica.** Debe abrirse la ventana de la captura (barra de menús, controles de audio, lista del guion, forma de onda).
+
+![Ventana principal de VozLoca](docs/capturas/01-ventana-principal.png)
+
+**Paso 5. Si no abre**, haz doble clic en `DIAGNOSTICO.bat`: abre VozLoca mostrando los errores en pantalla. También se guarda `vozloca_error.log` en la misma carpeta (adjúntalo, sin datos personales, al reportar un [issue](https://github.com/deepmappingchiapasmx/voice-distort/issues)).
+
+**Opcional · crear un .exe:** primero abre `INICIAR.bat` una vez y luego haz doble clic en `CREAR_EXE.bat`. Genera `dist\VozLoca\VozLoca.exe` (PyInstaller). Vuelve a generarlo cuando actualices los archivos.
+
+### Opción B · Línea de comandos (Windows, macOS y Linux)
+
+Requisitos: **Python 3.11–3.13 con Tkinter**, Git, y PortAudio en Linux.
+
+| Sistema | Instalar requisitos |
+| --- | --- |
+| Windows | Python de python.org (incluye Tkinter) |
+| macOS | Python de python.org (incluye Tk) o `brew install python@3.12 python-tk@3.12` |
+| Debian/Ubuntu | `sudo apt install git python3 python3-venv python3-tk libportaudio2 libsndfile1` |
+| Todos (opcional) | **FFmpeg** en el PATH, para cargar video como pista guía y exportar MP3 |
 
 ```bash
-python -m venv .venv
-.venv/bin/pip install -r requirements.txt        # Windows: .venv\Scripts\pip ...
-.venv/bin/python vozloca.py
+git clone https://github.com/deepmappingchiapasmx/voice-distort.git
+cd voice-distort
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt     # Windows: .venv\Scripts\pip install -r requirements.txt
+.venv/bin/python vozloca.py                   # Windows: .venv\Scripts\python vozloca.py
 ```
 
-En Linux instala antes `libportaudio2` y `python3-tk`.
+Verifica sin abrir la interfaz:
 
-**Crear ejecutable (Windows):** `CREAR_EXE.bat` → `dist\VozLoca\VozLoca.exe` (PyInstaller).
+```bash
+.venv/bin/python -m py_compile *.py && .venv/bin/python -c "import dsp, project, editing; print('OK')"
+```
+
+> **Verificado en Linux** (Debian 13, Python 3.12, Tk 9, bajo Xvfb): instalación de dependencias, arranque de la ventana y todas las capturas de esta guía. **Windows** (`INICIAR.bat`) está documentado leyendo los scripts. **macOS** no se ha probado. En Linux/macOS algunos símbolos de la interfaz (emoji en botones) pueden verse distintos que en Windows.
+
+## Primeros pasos: tu primer doblaje
+
+**1. Configura el audio** (barra superior). Elige *Tipo* (en Windows deja *WASAPI*), tu *Mic* y tu *Salida*, y pulsa **Encender audio**. Para escucharte sin eco usa audífonos y marca *Monitor*. Si conectas un dispositivo nuevo, pulsa **Refrescar**. *(Evita el micrófono de audífonos Bluetooth: Windows baja la calidad al "modo llamada"; ver `Ayuda → Bluetooth y audio`.)*
+
+**2. Importa o escribe tu guion.** `Archivo → Importar guion (.txt)…` con el formato `PERSONAJE: texto` (hay un ejemplo: [`guion_ejemplo.txt`](guion_ejemplo.txt)). Cada línea aparece en la tabla de la izquierda con su personaje.
+
+![Guion importado](docs/capturas/02-guion-importado.png)
+
+**3. Elige la voz de cada personaje.** Selecciona una línea y usa el menú **Voz:** (86 presets) o las teclas **1–9** para tus favoritas. En la captura, ROBOT usa el preset *Robot*. Cambiar la voz de un personaje cambia **todas** sus tomas (el proceso no es destructivo).
+
+**4. Graba.** Con una línea seleccionada pulsa **R** (nueva toma), **P** pausa, **Esc** detiene. Hay cuenta atrás configurable, *Sonar guía*, *Auto-recortar silencios* y *Avanzar línea al parar*. Otras teclas: **A** seguir grabando, **Shift+R** regrabar, **J** punch-in sobre la selección, **Q** grabación rápida. Cada toma se ve como forma de onda y se puede cortar, fundir, normalizar y limpiar.
+
+![Tomas y forma de onda](docs/capturas/03-tomas-y-voces.png)
+
+> *En las capturas las tomas son audio sintético de demostración generado por código (no es una grabación de una persona).*
+
+**5. Afina la voz.** `Voces → Editar voz del personaje actual…` abre el editor con todas las categorías de presets y 5 pestañas (EQ y dinámica, Tono y formantes, Efectos, Radio/medio, Espacio). Los cambios se oyen en vivo.
+
+![Editor de voz](docs/capturas/04-editor-de-voz.png)
+
+**6. Limpia el ruido.** El botón **Limpieza** (o `Voces → Limpieza de ruido y mejora de voz…`) ofrece reducción de ruido, puerta, de-esser, mejora de voz y nivelación, con puntos de partida listos (*Estándar*, *Estudio*, *Cuarto ruidoso*…).
+
+![Limpieza de ruido](docs/capturas/05-limpieza-de-ruido.png)
+
+**7. Exporta.** Menú **Exportar**: la línea actual, la selección, una pista por línea o el diálogo completo. En *Formato* eliges WAV 24/16-bit, FLAC o MP3 y en *Volumen final* el objetivo (-16 LUFS podcast, -23 TV/radio…). Los archivos se guardan dentro de la carpeta del proyecto.
+
+**8. Procesa archivos por lotes** (`Herramientas → Procesar archivos por lotes…`): agrega WAV/MP3/video, elige voz, limpieza, volumen y formato, y pulsa *Procesar*. La salida va a `Procesados/`.
+
+![Proceso por lotes](docs/capturas/06-proceso-por-lotes.png)
+
+**9. Podcast o directo** (`Grabar → Modo podcast en vivo…`): graba sin límite a disco, pone marcadores (**M**), 8 pads de sonido (**F1–F8**) y voces al aire (**1–9**). Para Zoom/Discord/OBS instala VB-CABLE y elige *CABLE Input* como salida.
+
+![Modo podcast](docs/capturas/07-modo-podcast.png)
+
+Guía completa de funciones y presets: [LEEME.md](LEEME.md).
+
+## Solución de problemas
+
+| Síntoma | Solución |
+| --- | --- |
+| *"No encontré Python"* en `INICIAR.bat` | Instala Python desde python.org y marca *Add python.exe to PATH*; vuelve a abrir `INICIAR.bat`. |
+| `INICIAR.bat` muestra *ERROR instalando librerías* | Sin Internet o proxy. Revisa la conexión y reintenta (el script borra `.venv` incompleto). |
+| La ventana se cierra sola | Usa `DIAGNOSTICO.bat` y revisa `vozloca_error.log`. |
+| `ModuleNotFoundError: No module named 'tkinter'` | Reinstala Python marcando *tcl/tk*, o en Linux `sudo apt install python3-tk`; en macOS `brew install python-tk`. |
+| `OSError: PortAudio library not found` (Linux) | `sudo apt install libportaudio2`. |
+| No suena nada / no oigo mi voz | Pulsa **Encender audio**, revisa *Salida*, `Herramientas → Probar salida (tono de prueba)` y `Refrescar`. Si conectaste una bocina con la app abierta, pulsa **Refrescar**. |
+| Suena a teléfono o se silencia con audífonos Bluetooth | No uses el micrófono Bluetooth; usa el micrófono del equipo o uno con cable (`Ayuda → Bluetooth y audio`). |
+| Eco/retroalimentación | Usa audífonos o baja el volumen; desmarca *Monitor*. |
+| Voz muy baja y ruidosa | Sube el volumen de entrada en Windows (*Sonido → Entrada → Propiedades*) hasta zona amarilla y usa *Limpieza*. |
+| Se traba el audio | El motor corre en otro proceso y se reinicia solo; también `Herramientas → Reiniciar motor de audio`. |
+| MP3 o video no se cargan | Instala **FFmpeg** y agrégalo al PATH (en Windows: `winget install --id Gyan.FFmpeg -e`). |
+
+## English quick start
+
+**VozLoca Studio** is a real-time voice changer and voice-over / dubbing / podcast studio in Python (NumPy, SciPy, Tkinter, sounddevice).
+
+1. **Install Python 3.11–3.13 with Tkinter** (python.org installer includes it; Linux: `sudo apt install python3-tk libportaudio2 libsndfile1`).
+2. **Get the code:** `git clone https://github.com/deepmappingchiapasmx/voice-distort.git` (or download the ZIP and extract it).
+3. **Windows:** double-click `INICIAR.bat` — first run creates `.venv` and installs dependencies (1–3 min). If it fails, run `DIAGNOSTICO.bat`. **Any OS:** `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/python vozloca.py`.
+4. In the top bar choose your *Mic* and *Output*, press **Encender audio** (Audio on). Use headphones to avoid feedback.
+5. *File → Import script (.txt)* (format `CHARACTER: text`, see `guion_ejemplo.txt`), pick a voice per character (86 presets, keys **1–9**), record with **R**, clean noise with the *Limpieza* button, and export from the **Exportar** menu (WAV/FLAC/MP3, LUFS targets).
+6. Optional: FFmpeg on PATH for MP3 export and video guide tracks. The UI and manual ([LEEME.md](LEEME.md)) are in Spanish; an English manual is one of the open good-first-issues.
 
 ## Estructura
 
@@ -53,10 +141,6 @@ paths.py          # rutas de datos junto al programa
 ```
 
 Los proyectos (`Proyectos/`), procesados y presets personales se crean localmente y **no** se versionan.
-
-## English
-
-**VozLoca Studio** is a real-time voice transformation and recording studio for voice-over, dubbing and live podcasting, written in Python with NumPy/SciPy. It features a phase-locked vocoder with independent pitch and formant shifting, 86 voice presets, studio-grade noise reduction (decision-directed Wiener filtering), convolution reverb, non-destructive dubbing projects with scripts and timecodes, and loudness-normalized export (LUFS). The UI and manual are in Spanish — English translation is one of the open good-first-issues.
 
 ## Roadmap
 
