@@ -573,9 +573,30 @@ class Project:
             shutil.copy2(p, p + ".bak")  # respaldo del último guardado bueno
         except OSError:
             pass
+        # auto-backup con marca de tiempo (mantenemos los últimos 5)
+        self._rotate_backups()
         self.dirty = False
         remember_project(self.folder)
         return p
+
+    def _rotate_backups(self):
+        """Mantiene hasta 5 copias de seguridad con fecha."""
+        try:
+            import glob as _glob
+            base = os.path.join(self.folder, "proyecto.vozloca.bak.*")
+            existing = sorted(_glob.glob(base), reverse=True)
+            # eliminar los que sobren
+            for old in existing[5:]:
+                try:
+                    os.remove(old)
+                except OSError:
+                    pass
+            # crear nueva copia con timestamp
+            ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+            backup = os.path.join(self.folder, f"proyecto.vozloca.bak.{ts}")
+            shutil.copy2(os.path.join(self.folder, PROJECT_FILE), backup)
+        except OSError:
+            pass
 
     def save_as(self, new_folder):
         if os.path.abspath(new_folder) != os.path.abspath(self.folder):

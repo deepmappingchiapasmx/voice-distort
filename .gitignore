@@ -16,6 +16,7 @@ mis_presets.json
 vozloca_error.log
 *.log
 *.bak
+*.bak.*
 
 # Medios
 *.wav
@@ -26,6 +27,8 @@ vozloca_error.log
 build/
 dist/
 *.spec
+!VozLoca.spec
+installer_output/
 
 # SO / IDE
 .vscode/

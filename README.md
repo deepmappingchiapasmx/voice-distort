@@ -10,11 +10,20 @@
 - **Transformación en vivo** con motor de audio en proceso aparte (la interfaz nunca se congela; el motor se reinicia solo si falla).
 - **Phase vocoder con bloqueo de fase**: tono y formantes por separado (hombre → mujer sin sonar a "ardilla").
 - **86 presets en 9 categorías** + presets propios (`mis_presets.json`).
-- **Limpieza de ruido**: filtro de Wiener *decision-directed*, perfil automático por toma, puerta adaptativa, quitar zumbido 50/60 Hz, de-esser, nivelador.
+- **Limpieza de ruido**: filtro de Wiener *decision-directed*, perfil automático por toma, puerta adaptativa, quitar zumbido 50/60 Hz, de-esser, nivelador, expander y de-clipper.
 - **Reverb por convolución** (cabina, baño, auto, catedral, estadio…).
 - **Proyectos de doblaje no destructivos**: guion por personajes con timecode, tomas limpias en float32, pista guía con compensación de latencia, papelera y respaldo automático.
 - **Modo podcast en vivo**: grabación directa a disco, marcadores y 8 pads de sonido.
 - **Exportación** WAV 24/16-bit, FLAC o MP3 con normalización a -14/-16/-19/-23/-27 LUFS y limitador.
+
+## Novedades (versión 2.0.0 · 13 de diciembre de 2026)
+
+- **Limpieza de ruido:** nuevo **Expander** (baja el ruido suave sin cortarlo de golpe; umbral y ratio ajustables) y **De-clipper** (repara picos saturados), ambos en la ventana de *Limpieza* y desactivados por defecto.
+- **Copias de seguridad con fecha:** al guardar un proyecto se conservan hasta 5 copias `proyecto.vozloca.bak.AAAAMMDD_HHMMSS`, además del `.bak` simple.
+- **Menú Ayuda:** *Acerca de VozLoca Studio…* e *Información del sistema y audio*.
+- **Generar el .exe corregido:** `CREAR_EXE.bat` usa ahora `VozLoca.spec` (PyInstaller) y verifica que se creó `dist\VozLoca.exe`; incluye `version.txt` con los metadatos de Windows.
+- **Rutas:** `paths.py` añade `sessions_dir()` e `icon_path()` y detecta mejor la carpeta de la app dentro del .exe.
+- Detalle de cada mejora y áreas de oportunidad: [RESUMEN_MEJORAS.md](RESUMEN_MEJORAS.md) y [CHANGELOG.md](CHANGELOG.md).
 
 Manual completo (español): [LEEME.md](LEEME.md).
 
@@ -36,7 +45,7 @@ Manual completo (español): [LEEME.md](LEEME.md).
 
 **Paso 5. Si no abre**, haz doble clic en `DIAGNOSTICO.bat`: abre VozLoca mostrando los errores en pantalla. También se guarda `vozloca_error.log` en la misma carpeta (adjúntalo, sin datos personales, al reportar un [issue](https://github.com/deepmappingchiapasmx/voice-distort/issues)).
 
-**Opcional · crear un .exe:** primero abre `INICIAR.bat` una vez y luego haz doble clic en `CREAR_EXE.bat`. Genera `dist\VozLoca\VozLoca.exe` (PyInstaller). Vuelve a generarlo cuando actualices los archivos.
+**Opcional · crear un .exe:** primero abre `INICIAR.bat` una vez y luego haz doble clic en `CREAR_EXE.bat`. Genera `dist\VozLoca.exe` (un solo archivo, PyInstaller, con `VozLoca.spec`). Vuelve a generarlo cuando actualices los archivos. Para un instalador (`setup.exe`) el repositorio incluye `VozLoca_installer.iss` (Inno Setup, `iscc VozLoca_installer.iss`); es un **borrador**: espera una carpeta `dist\VozLoca\` y un `icono.ico` que el repositorio no incluye, así que ajústalo antes de usarlo.
 
 ### Opción B · Línea de comandos (Windows, macOS y Linux)
 
@@ -138,6 +147,10 @@ audio_worker.py   # motor de audio en proceso aparte
 project.py        # proyectos, tomas, render y exportación
 editing.py        # utilidades de edición de tomas
 paths.py          # rutas de datos junto al programa
+VozLoca.spec      # especificación de PyInstaller (CREAR_EXE.bat)
+version.txt       # metadatos de Windows del .exe
+VozLoca_installer.iss  # borrador de instalador (Inno Setup)
+RESUMEN_MEJORAS.md     # resumen de las mejoras de la versión 2.0
 ```
 
 Los proyectos (`Proyectos/`), procesados y presets personales se crean localmente y **no** se versionan.

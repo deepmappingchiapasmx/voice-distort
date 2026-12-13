@@ -115,6 +115,56 @@ class Compressor:
         return x * ramp
 
 
+class Expander:
+    """Expander (inverso del compresor): reduce el nivel de las partes por debajo del umbral,
+    útil para bajar el ruido de fondo sin cortarlo bruscamente como una puerta."""
+
+    def __init__(self, sr, block):
+        self.env = 0.0
+        self.gain = 1.0
+        bt = block / sr
+        self.att = math.exp(-bt / 0.006)
+        self.rel = math.exp(-bt / 0.150)
+
+    def process(self, x, threshold_db, ratio, makeup_db):
+        """ratio > 1: por cada dB por debajo del umbral se reduce ratio dB."""
+        rms = float(np.sqrt(np.mean(x * x)) + 1e-9)
+        coef = self.att if rms > self.env else self.rel
+        self.env = coef * self.env + (1 - coef) * rms
+        lvl_db = 20 * math.log10(self.env + 1e-9)
+        under = threshold_db - lvl_db
+        gr_db = under - under / max(1.0, ratio) if under > 0 else 0.0
+        target = 10 ** ((makeup_db - gr_db) / 20)
+        ramp = np.linspace(self.gain, target, len(x), endpoint=False)
+        self.gain = target
+        return x * ramp
+
+
+class DeClipper:
+    """Intenta reparar muestras saturadas (clipped, valor +-1.0) mediante interpolacion
+    espectral simple. No es magia, pero recupera picos levemente recortados."""
+
+    def __init__(self):
+        self.prev = None
+
+    def process(self, x, amount):
+        if amount <= 0:
+            return x
+        y = x.copy()
+        # detectar muestras en saturacion (cerca de +-1)
+        clip_mask = np.abs(y) > 0.98
+        if not clip_mask.any():
+            return y
+        # interpolar linealmente sobre los segmentos clipados
+        idx = np.arange(len(y))
+        good = ~clip_mask
+        if good.sum() < 2:
+            return y
+        y[clip_mask] = np.interp(idx[clip_mask], idx[good], y[good])
+        # mezclar segun el amount para no cambiar demasiado el sonido
+        return (1.0 - amount) * x + amount * y
+
+
 # ====================================================================== tono
 class PitchShifter:
     """Pitch shift de baja latencia con línea de retardo de dos cabezas
@@ -599,12 +649,16 @@ class Leveler:
 CLEAN_PARAMS = {
     "denoise": ("Reducción de ruido (aire acondicionado, ventilador, calle)", 0, 1, 0.5),
     "gate":    ("Silenciar pausas (puerta adaptativa)", 0, 1, 0.0),
+    "expand":  ("Expander: baja el ruido suave sin cortarlo", 0, 1, 0.0),
+    "declips": ("Reparar picos recortados (de-clipper)", 0, 1, 0.0),
     "deess":   ("De-esser: suaviza las 'S' filosas", 0, 1, 0.3),
     "enhance": ("Mejorar voz: claridad, presencia y brillo", 0, 1, 0.4),
     "level":   ("Nivelar volumen automáticamente", 0, 1, 0.0),
 }
 CLEAN_DEFAULTS = {k: v[3] for k, v in CLEAN_PARAMS.items()}
-CLEAN_DEFAULTS.update(enabled=False, hum=0, use_profile=False, auto_profile=True)
+CLEAN_DEFAULTS.update(enabled=False, hum=0, use_profile=False, auto_profile=True,
+                      expand_thresh=-45, expand_ratio=2, expand_makeup=0,
+                      declips_thresh=0.98)
 CLEAN_PRESETS = {
     "Estudio — máxima limpieza": dict(enabled=True, denoise=0.9, gate=0.7, deess=0.45, enhance=0.55, level=0.7),
     "Estándar (recomendado)": dict(enabled=True, denoise=0.6, gate=0.4, deess=0.35, enhance=0.45, level=0.5),
@@ -624,6 +678,9 @@ def upgrade_cleanup(c):
         c.setdefault("gate", 0.0 if g <= -79 else 0.6)
     out = dict(CLEAN_DEFAULTS)
     out.update(c)
+    # asegurar que las claves nuevas existan
+    for k in ("expand", "declips", "expand_thresh", "expand_ratio", "expand_makeup", "declips_thresh"):
+        out.setdefault(k, CLEAN_DEFAULTS.get(k, 0))
     return out
 
 
@@ -634,6 +691,8 @@ class CleanupChain:
         self.hum = HumRemover(sr)
         self.nr = NoiseReducer(sr)
         self.gate = Gate(sr, block)
+        self.exp = Expander(sr, block)
+        self.declip = DeClipper()
         self.enh = Enhancer(sr)
         self.dee = DeEsser(sr, block)
         self.lev = Leveler(sr, block)
@@ -644,6 +703,10 @@ class CleanupChain:
         if c.get("denoise", 0) > 0:
             x = self.nr.process(x, c["denoise"], profile if c.get("use_profile") else None)
         x = self.gate.process(x, c.get("gate", 0.0))
+        if c.get("expand", 0) > 0:
+            x = self.exp.process(x, c.get("expand_thresh", -45), c.get("expand_ratio", 2), c.get("expand_makeup", 0))
+        if c.get("declips", 0) > 0:
+            x = self.declip.process(x, c["declips"])
         x = self.enh.process(x, c.get("enhance", 0))
         x = self.dee.process(x, c.get("deess", 0))
         x = self.lev.process(x, c.get("level", 0))

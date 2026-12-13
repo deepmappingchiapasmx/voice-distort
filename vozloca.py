@@ -309,9 +309,29 @@ class CleanupWindow(tk.Toplevel):
             lab.grid(row=r, column=2)
             self.vars[k] = (v, lab)
         r = len(CLEAN_PARAMS)
-        ttk.Label(f, text="Quitar zumbido eléctrico:").grid(row=r, column=0, sticky="w", pady=4)
+        ttk.Label(f, text="Expander (umbral dB):").grid(row=r, column=0, sticky="w", pady=4)
+        self.exp_thr = tk.DoubleVar(value=c.get("expand_thresh", -45))
+        ttk.Scale(f, from_=-60, to=-20, variable=self.exp_thr,
+                  command=lambda _v: self._changed()).grid(row=r, column=1, sticky="we", padx=6)
+        self.exp_thr_lbl = ttk.Label(f, width=6)
+        self.exp_thr_lbl.grid(row=r, column=2)
+        ttk.Label(f, text="ratio:").grid(row=r+1, column=0, sticky="w", pady=2)
+        self.exp_rat = tk.DoubleVar(value=c.get("expand_ratio", 2))
+        ttk.Scale(f, from_=1, to=8, variable=self.exp_rat,
+                  command=lambda _v: self._changed()).grid(row=r+1, column=1, sticky="we", padx=6)
+        self.exp_rat_lbl = ttk.Label(f, width=6)
+        self.exp_rat_lbl.grid(row=r+1, column=2)
+        r2 = r + 2
+        ttk.Label(f, text="De-clipper (reparar picos recortados):").grid(row=r2, column=0, sticky="w", pady=4)
+        self.declip = tk.DoubleVar(value=c.get("declips", 0))
+        ttk.Scale(f, from_=0, to=1, variable=self.declip,
+                  command=lambda _v: self._changed()).grid(row=r2, column=1, sticky="we", padx=6)
+        self.declip_lbl = ttk.Label(f, width=6)
+        self.declip_lbl.grid(row=r2, column=2)
+        r3 = r2 + 1
+        ttk.Label(f, text="Quitar zumbido eléctrico:").grid(row=r3, column=0, sticky="w", pady=4)
         hf = ttk.Frame(f)
-        hf.grid(row=r, column=1, sticky="w")
+        hf.grid(row=r3, column=1, sticky="w")
         self.hum = tk.IntVar(value=int(c.get("hum", 0)))
         for txt, val in (("Apagado", 0), ("60 Hz (México, EUA)", 60), ("50 Hz (Europa, Sudamérica)", 50)):
             ttk.Radiobutton(hf, text=txt, value=val, variable=self.hum, command=self._changed).pack(side="left", padx=4)
@@ -352,6 +372,9 @@ class CleanupWindow(tk.Toplevel):
         for k, (v, lab) in self.vars.items():
             x = v.get()
             lab.config(text=f"{x:.2f}" if abs(x) < 10 else f"{x:.0f}")
+        self.exp_thr_lbl.config(text=f"{self.exp_thr.get():.0f} dB")
+        self.exp_rat_lbl.config(text=f"{self.exp_rat.get():.1f}:1")
+        self.declip_lbl.config(text=f"{self.declip.get():.2f}")
 
     def _prof_status(self):
         prof = self.app.project.noise_profile()
@@ -362,6 +385,9 @@ class CleanupWindow(tk.Toplevel):
         c["enabled"] = bool(self.en.get())
         for k, (v, _) in self.vars.items():
             c[k] = round(float(v.get()), 3)
+        c["expand_thresh"] = round(float(self.exp_thr.get()), 1)
+        c["expand_ratio"] = round(float(self.exp_rat.get()), 1)
+        c["declips"] = round(float(self.declip.get()), 3)
         c["hum"] = int(self.hum.get())
         c["use_profile"] = bool(self.use_prof.get())
         c["auto_profile"] = bool(self.auto_prof.get())
@@ -378,6 +404,9 @@ class CleanupWindow(tk.Toplevel):
         self.en.set(True)
         for k, (v, _) in self.vars.items():
             v.set(c[k])
+        self.exp_thr.set(c.get("expand_thresh", -45))
+        self.exp_rat.set(c.get("expand_ratio", 2))
+        self.declip.set(c.get("declips", 0))
         self._changed()
 
     def _learn(self):
@@ -855,6 +884,9 @@ class Studio:
         h = tk.Menu(m, tearoff=0)
         h.add_command(label="Atajos de teclado", command=lambda: messagebox.showinfo(APP, __doc__))
         h.add_command(label="Bluetooth y audio: consejos", command=self.bt_help)
+        h.add_separator()
+        h.add_command(label="Acerca de VozLoca Studio…", command=self.show_about)
+        h.add_command(label="Información del sistema y audio", command=self.show_system_info)
         m.add_cascade(label="Ayuda", menu=h)
         self.root.config(menu=m)
 
@@ -1022,6 +1054,44 @@ class Studio:
                               "sin selección, Ganancia y Normalizar actúan sobre toda la toma",
                   foreground="#666").pack(anchor="w")
 
+
+    # ------------------------------------------------------------------ acerca de / sistema
+    def show_about(self):
+        import platform
+        messagebox.showinfo(
+            APP,
+            f"VozLoca Studio 2.0.0\n\n"
+            f"Estudio de voz en off, doblaje, podcast y postproducción\n"
+            f"con voces transformadas en tiempo real.\n\n"
+            f"Sistema: {platform.system()} {platform.release()}\n"
+            f"Python: {platform.python_version()}\n\n"
+            f"Motor de audio en proceso separado (sin congelados de la interfaz).\n"
+            f"Procesamiento vectorizado con NumPy / SciPy.\n\n"
+            f"© 2026 VozLoca Studio",
+            parent=self.root)
+
+    def show_system_info(self):
+        import platform
+        lines = [
+            f"Sistema: {platform.system()} {platform.release()} ({platform.machine()})",
+            f"Python: {platform.python_version()}",
+            f"Procesador: {platform.processor() or '(no detectado)'}",
+        ]
+        try:
+            import sounddevice as sd
+            devs = sd.query_devices()
+            lines.append("")
+            lines.append(f"Dispositivos de audio: {len(devs)}")
+            for i, d in enumerate(devs[:12]):
+                kinds = []
+                if d["max_input_channels"] > 0:
+                    kinds.append("ENTRADA")
+                if d["max_output_channels"] > 0:
+                    kinds.append("SALIDA")
+                lines.append(f"  [{i}] {d['name'][:40]} ({', '.join(kinds)})")
+        except Exception as ex:
+            lines.append(f"\nAudio: error al listar dispositivos ({ex})")
+        messagebox.showinfo(APP, "\n".join(lines), parent=self.root)
 
     def _build_transport(self):
         """Barra de grabación grande, estilo estudio."""
