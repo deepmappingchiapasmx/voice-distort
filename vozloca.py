@@ -52,6 +52,81 @@ APP = "VozLoca Studio"
 NATURAL = "Natural (EQ + compresor)"
 AUTOSAVE_S = 30
 
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# PALETA DE DISEÑO — VozLoca Studio (tema oscuro profesional)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+COLOR_BG      = "#121418"   # fondo principal (casi negro azulado)
+COLOR_PANEL   = "#1b1e26"   # paneles secundarios
+COLOR_SURFACE = "#222630"   # superficies elevadas (tarjetas, botones secundarios)
+COLOR_INPUT   = "#2a2e3a"   # campos de entrada / combos
+COLOR_BORDER  = "#3a4050"   # bordes sutiles
+COLOR_TEXT    = "#e8ecf2"   # texto primario
+COLOR_TEXT_DIM= "#9aa3b2"   # texto secundario / atenuado
+COLOR_ACCENT  = "#4fc3f7"   # acento principal (cian claro)
+COLOR_ACCENT_DARK = "#29a3d8"
+COLOR_SUCCESS = "#69db7c"   # verde (audio OK, grabado)
+COLOR_WARNING = "#ffd166"   # ámbar (pausa)
+COLOR_ERROR   = "#ff6b6b"   # rojo (error, grabación activa)
+COLOR_PLAY    = "#4fc3f7"   # reproducción
+COLOR_RECORD  = "#ff4d4d"   # grabación
+COLOR_PAUSE   = "#ffb300"   # pausa
+COLOR_LOOP    = "#9d4edd"   # bucle (morado)
+COLOR_METER_LOW  = "#3c3"
+COLOR_METER_MID  = "#fc3"
+COLOR_METER_HIGH = "#f33"
+
+FONTO_UI      = ("Segoe UI", 10)
+FONTO_UI_BOLD = ("Segoe UI", 10, "bold")
+FONTO_TITLE   = ("Segoe UI", 12, "bold")
+FONTO_MONO    = ("Consolas", 11)
+FONTO_BIG     = ("Segoe UI", 11, "bold")
+FONTO_TIME    = ("Consolas", 22, "bold")
+
+# Estilos ttk personalizados
+def _setup_ttk_styles():
+    st = ttk.Style()
+    try:
+        st.theme_use("vista")
+    except tk.TclError:
+        pass
+    # Frame
+    st.configure("TFrame", background=COLOR_BG)
+    st.configure("Panel.TFrame", background=COLOR_PANEL)
+    st.configure("Surface.TFrame", background=COLOR_SURFACE, borderwidth=1, relief="solid")
+    st.configure("Card.TFrame", background=COLOR_SURFACE, borderwidth=1, relief="solid")
+    # Label
+    st.configure("TLabel", background=COLOR_BG, foreground=COLOR_TEXT, font=FONTO_UI)
+    st.configure("Panel.TLabel", background=COLOR_PANEL, foreground=COLOR_TEXT, font=FONTO_UI)
+    st.configure("Surface.TLabel", background=COLOR_SURFACE, foreground=COLOR_TEXT, font=FONTO_UI)
+    st.configure("Muted.TLabel", background=COLOR_BG, foreground=COLOR_TEXT_DIM, font=FONTO_UI)
+    st.configure("Title.TLabel", background=COLOR_BG, foreground=COLOR_TEXT, font=FONTO_TITLE)
+    st.configure("Small.Muted.TLabel", background=COLOR_BG, foreground=COLOR_TEXT_DIM, font=("Segoe UI", 9))
+    # Labelframe
+    st.configure("TLabelframe", background=COLOR_PANEL, foreground=COLOR_TEXT_DIM, borderwidth=1, relief="solid")
+    st.configure("TLabelframe.Label", background=COLOR_PANEL, foreground=COLOR_ACCENT, font=FONTO_UI_BOLD)
+    # Combobox / Spinbox / Entry
+    st.configure("TCombobox", fieldbackground=COLOR_INPUT, background=COLOR_INPUT, foreground=COLOR_TEXT,
+                 bordercolor=COLOR_BORDER, arrowcolor=COLOR_ACCENT, font=FONTO_UI)
+    st.configure("TSpinbox", fieldbackground=COLOR_INPUT, background=COLOR_INPUT, foreground=COLOR_TEXT,
+                 bordercolor=COLOR_BORDER, arrowcolor=COLOR_ACCENT, font=FONTO_UI)
+    st.configure("TEntry", fieldbackground=COLOR_INPUT, background=COLOR_INPUT, foreground=COLOR_TEXT,
+                 bordercolor=COLOR_BORDER, insertcolor=COLOR_ACCENT, font=FONTO_UI)
+    # Checkbutton / Radiobutton
+    st.configure("TCheckbutton", background=COLOR_PANEL, foreground=COLOR_TEXT, font=FONTO_UI)
+    st.configure("TRadiobutton", background=COLOR_PANEL, foreground=COLOR_TEXT, font=FONTO_UI)
+    # Notebook
+    st.configure("TNotebook", background=COLOR_BG, borderwidth=0)
+    st.configure("TNotebook.Tab", background=COLOR_SURFACE, foreground=COLOR_TEXT_DIM,
+                 font=FONTO_UI, padding=[12, 6], borderwidth=0)
+    st.map("TNotebook.Tab", background=[("selected", COLOR_SURFACE), ("active", COLOR_BORDER)],
+           foreground=[("selected", COLOR_ACCENT), ("active", COLOR_TEXT)])
+    # Button
+    st.configure("TButton", background=COLOR_SURFACE, foreground=COLOR_TEXT, font=FONTO_UI,
+                 bordercolor=COLOR_BORDER, focuscolor=COLOR_BORDER)
+    st.map("TButton", background=[("active", COLOR_BORDER), ("pressed", COLOR_ACCENT_DARK)],
+           foreground=[("active", COLOR_TEXT), ("pressed", COLOR_TEXT)])
+
+
 
 def fmt_s(sec):
     m, s = divmod(max(0.0, sec), 60)
@@ -766,7 +841,8 @@ class PodcastWindow(tk.Toplevel):
 class Studio:
     def __init__(self, root):
         self.root = root
-        root.geometry("1340x880")
+        root.geometry("1420x940")
+        root.configure(bg=COLOR_BG)
         self.project = self._startup_project()
         self.cur = 0
         self.rec_mode = "new"          # new | append | replace | punch
@@ -891,126 +967,130 @@ class Studio:
         self.root.config(menu=m)
 
     def _build_ui(self):
-        self.status = ttk.Label(self.root, text="", relief="sunken", anchor="w")
+        # ━━━━ barra de estado inferior ━━━━
+        self.status = tk.Label(self.root, text="", bg=COLOR_PANEL, fg=COLOR_TEXT_DIM,
+                               anchor="w", padx=10, pady=4, relief="flat", bd=0)
         self.status.pack(fill="x", side="bottom")
-        # --- barra de audio
-        bar = ttk.LabelFrame(self.root, text="Audio", padding=4)
-        bar.pack(fill="x", padx=8, pady=4)
-        ttk.Label(bar, text="Tipo:").grid(row=0, column=0, sticky="w")
-        self.api_cb = ttk.Combobox(bar, values=aio.API_FILTERS, state="readonly", width=26)
-        self.api_cb.current(0)
-        self.api_cb.grid(row=0, column=1, sticky="w", padx=4)
-        self.api_cb.bind("<<ComboboxSelected>>", lambda e: self._fill_devices())
-        ttk.Label(bar, text="Mic:").grid(row=0, column=2, sticky="e")
-        self.in_cb = ttk.Combobox(bar, state="readonly", width=40)
-        self.in_cb.grid(row=0, column=3, padx=4)
-        ttk.Label(bar, text="Salida:").grid(row=0, column=4, sticky="e")
-        self.out_cb = ttk.Combobox(bar, state="readonly", width=40)
-        self.out_cb.grid(row=0, column=5, padx=4)
-        self.out_cb.bind("<<ComboboxSelected>>", lambda e: self._out_changed())
-        ttk.Button(bar, text="🔄 Refrescar", command=self.refresh_devices).grid(row=0, column=6, padx=2)
-        ttk.Label(bar, text="Latencia:").grid(row=1, column=0, sticky="w")
-        self.lat_cb = ttk.Combobox(bar, values=list(aio.LATENCY_MODES), state="readonly", width=26)
-        self.lat_cb.current(0)
-        self.lat_cb.grid(row=1, column=1, sticky="w", padx=4, pady=2)
-        bb = ttk.Frame(bar)
-        bb.grid(row=1, column=3, columnspan=4, sticky="w")
-        self.power_btn = ttk.Button(bb, text="▶ Encender audio", command=self.toggle_audio)
-        self.power_btn.pack(side="left")
-        self.mon_var = tk.BooleanVar(value=True)
-        ttk.Checkbutton(bb, text="Monitor (escucharme en vivo)", variable=self.mon_var,
-                        command=lambda: self.audio.set_monitor(self.mon_var.get())).pack(side="left", padx=8)
-        self.meter = tk.Canvas(bb, width=180, height=14, bg="#222", highlightthickness=0)
-        self.meter.pack(side="left", padx=6)
-        self.health_lbl = tk.Label(bb, text="● apagado", fg="#888")
-        self.health_lbl.pack(side="left", padx=6)
-        self.clean_btn = tk.Button(bb, text="🧹 Limpieza: OFF", command=self.open_cleanup, relief="groove")
-        self.clean_btn.pack(side="left", padx=10)
-        self._fill_devices()
-        self._build_transport()
 
-        pw = ttk.PanedWindow(self.root, orient="horizontal")
-        pw.pack(fill="both", expand=True, padx=8, pady=4)
+        # ━━━━ contenedor principal con padding ━━━━
+        main = ttk.Frame(self.root, style="Panel.TFrame")
+        main.pack(fill="both", expand=True, padx=10, pady=10)
 
-        # --- guion
-        left = ttk.Frame(pw)
+        # ━━━━ barra de audio (superior) ━━━━
+        self._build_audio_bar(main)
+        main.bind_all("<Configure>", lambda e: None)  # placeholder no-op
+
+        # ━━━━ área central (paned: guion | edición) ━━━━
+        pw = ttk.PanedWindow(main, orient="horizontal")
+        pw.pack(fill="both", expand=True, pady=(8, 0))
+
+        # ---- panel izquierdo: guion ----
+        left = ttk.Frame(pw, style="Surface.TFrame")
         pw.add(left, weight=2)
-        ttk.Label(left, text="GUION", font=("Segoe UI", 10, "bold")).pack(anchor="w")
+
+        hdr = ttk.Frame(left, style="Surface.TFrame")
+        hdr.pack(fill="x", padx=10, pady=(10, 6))
+        ttk.Label(hdr, text="GUION", style="Title.TLabel").pack(side="left")
+        ttk.Button(hdr, text="+ Línea", command=self.add_line).pack(side="right", padx=2)
+        ttk.Button(hdr, text="Importar…", command=self.import_script).pack(side="right", padx=2)
+
         cols = ("n", "who", "text", "tc", "takes")
-        self.tree = ttk.Treeview(left, columns=cols, show="headings", selectmode="browse")
-        for c, t, w in zip(cols, ("#", "Personaje", "Texto", "TC guía", "Tomas"), (36, 100, 260, 80, 50)):
+        self.tree = ttk.Treeview(left, columns=cols, show="headings", selectmode="browse",
+                                 style="Treeview")
+        for c, t, w in zip(cols, ("#", "Personaje", "Texto", "TC guía", "Tomas"),
+                           (36, 100, 260, 80, 50)):
             self.tree.heading(c, text=t)
-            self.tree.column(c, width=w, stretch=(c == "text"))
-        self.tree.pack(fill="both", expand=True)
+            self.tree.column(c, width=w, stretch=(c == "text"), anchor="w" if c == "text" else "center")
+        self.tree.pack(fill="both", expand=True, padx=10, pady=(0, 8))
         self.tree.bind("<<TreeviewSelect>>", self._tree_select)
         self.tree.bind("<Double-1>", lambda e: self.edit_line())
-        lb = ttk.Frame(left)
-        lb.pack(fill="x", pady=4)
-        for txt, cmd in (("+ Línea", self.add_line), ("Editar", self.edit_line), ("Borrar", self.del_line),
-                         ("▲", lambda: self.move_line(-1)), ("▼", lambda: self.move_line(1)),
-                         ("Importar guion…", self.import_script)):
-            ttk.Button(lb, text=txt, command=cmd).pack(side="left", padx=2)
 
-        # --- estación de grabación / edición
-        right = ttk.Frame(pw)
+        lb = ttk.Frame(left, style="Surface.TFrame")
+        lb.pack(fill="x", padx=10, pady=(0, 10))
+        for txt, cmd in (("Editar", self.edit_line), ("Borrar", self.del_line),
+                         ("▲", lambda: self.move_line(-1)), ("▼", lambda: self.move_line(1))):
+            ttk.Button(lb, text=txt, command=cmd, width=10).pack(side="left", padx=2)
+
+        # ---- panel derecho: estación de grabación / edición ----
+        right = ttk.Frame(pw, style="Surface.TFrame")
         pw.add(right, weight=3)
-        head = ttk.Frame(right)
-        head.pack(fill="x")
-        self.who_lbl = ttk.Label(head, text="", font=("Segoe UI", 12, "bold"))
+
+        # cabecera: personaje + voz
+        head = ttk.Frame(right, style="Surface.TFrame")
+        head.pack(fill="x", padx=12, pady=(10, 4))
+        self.who_lbl = ttk.Label(head, text="", style="Title.TLabel")
         self.who_lbl.pack(side="left")
-        ttk.Label(head, text="   Voz:").pack(side="left")
-        self.preset_cb = ttk.Combobox(head, state="readonly", width=46, height=30)
+        ttk.Label(head, text="   Voz:", style="Muted.TLabel").pack(side="left", padx=(8, 2))
+        self.preset_cb = ttk.Combobox(head, state="readonly", width=44, height=30)
         self.preset_cb.pack(side="left", padx=4)
         self.preset_cb.bind("<<ComboboxSelected>>", self._combo_pick)
         self.refresh_preset_combo()
         ttk.Button(head, text="🎛 Editar voz…", command=self.edit_voice).pack(side="left", padx=6)
-        self.voice_lbl = ttk.Label(head, text="", foreground="#666")
-        self.voice_lbl.pack(side="left")
+        self.voice_lbl = ttk.Label(head, text="", style="Muted.TLabel")
+        self.voice_lbl.pack(side="left", padx=4)
 
-        self.prompter = tk.Label(right, text="", font=("Segoe UI", 17), wraplength=720, justify="left",
-                                 bg="#111", fg="#f5f5f5", anchor="w", padx=12, pady=8)
-        self.prompter.pack(fill="x", pady=4)
+        # prompter de texto
+        self.prompter = tk.Label(right, text="", font=FONTO_BIG, wraplength=760, justify="left",
+                                 bg=COLOR_SURFACE, fg=COLOR_TEXT, anchor="w", padx=14, pady=10,
+                                 highlightbackground=COLOR_BORDER, highlightthickness=1)
+        self.prompter.pack(fill="x", padx=12, pady=(0, 6))
 
-        rec = ttk.Frame(right)
-        rec.pack(fill="x", pady=2)
-        ttk.Label(rec, text="Al grabar:  cuenta atrás").pack(side="left")
+        # opciones de grabación
+        rec = ttk.Frame(right, style="Surface.TFrame")
+        rec.pack(fill="x", padx=12, pady=(0, 6))
+        ttk.Label(rec, text="Cuenta atrás:", style="Muted.TLabel").pack(side="left")
         self.cd_var = tk.IntVar(value=2)
-        ttk.Spinbox(rec, from_=0, to=10, width=3, textvariable=self.cd_var).pack(side="left")
+        ttk.Spinbox(rec, from_=0, to=10, width=3, textvariable=self.cd_var).pack(side="left", padx=(2, 10))
         self.guide_var = tk.BooleanVar(value=True)
-        ttk.Checkbutton(rec, text="Sonar guía", variable=self.guide_var).pack(side="left", padx=6)
+        ttk.Checkbutton(rec, text="Sonar guía", variable=self.guide_var,
+                        style="TCheckbutton").pack(side="left", padx=6)
         self.trim_var = tk.BooleanVar(value=True)
-        ttk.Checkbutton(rec, text="Auto-recortar silencios", variable=self.trim_var).pack(side="left")
+        ttk.Checkbutton(rec, text="Auto-recortar silencios", variable=self.trim_var,
+                        style="TCheckbutton").pack(side="left", padx=6)
         self.adv_var = tk.BooleanVar(value=False)
-        ttk.Checkbutton(rec, text="Avanzar línea al parar", variable=self.adv_var).pack(side="left", padx=6)
+        ttk.Checkbutton(rec, text="Avanzar línea al parar", variable=self.adv_var,
+                        style="TCheckbutton").pack(side="left", padx=6)
 
-        tk_ = ttk.LabelFrame(right, text="Tomas de esta línea  (doble clic = etiquetar)", padding=4)
-        tk_.pack(fill="x", pady=4)
-        self.takes_lb = tk.Listbox(tk_, height=5, exportselection=False, font=("Segoe UI", 10))
-        self.takes_lb.pack(side="left", fill="x", expand=True, padx=4)
+        # lista de tomas
+        tk_ = ttk.LabelFrame(right, text="Tomas de esta línea", style="TLabelframe")
+        tk_.pack(fill="x", padx=12, pady=(0, 6))
+        self.takes_lb = tk.Listbox(tk_, height=5, exportselection=False, font=FONTO_UI,
+                                   bg=COLOR_INPUT, fg=COLOR_TEXT, selectbackground=COLOR_ACCENT,
+                                   selectforeground=COLOR_TEXT, borderwidth=0, highlightthickness=0,
+                                   activestyle="none")
+        self.takes_lb.pack(side="left", fill="x", expand=True, padx=6, pady=6)
         self.takes_lb.bind("<<ListboxSelect>>", self._take_select)
         self.takes_lb.bind("<Double-1>", lambda e: self.label_take())
-        tb = ttk.Frame(tk_)
-        tb.pack(side="left")
-        for i, (txt, cmd) in enumerate((("★ Usar para exportar", self.mark_take), ("✎ Etiquetar / calificar", self.label_take),
-                                        ("📂 Importar audio…", self.import_audio), ("⧉ Duplicar toma", self.dup_take),
-                                        ("🗑 Borrar toma", self.del_take), ("♻ Papelera…", self.open_trash))):
-            ttk.Button(tb, text=txt, command=cmd, width=22).grid(row=i // 2, column=i % 2, sticky="we", padx=1, pady=1)
+        tb = ttk.Frame(tk_, style="Surface.TFrame")
+        tb.pack(side="left", padx=6, pady=6)
+        for i, (txt, cmd) in enumerate((("★ Usar para exportar", self.mark_take),
+                                        ("✎ Etiquetar", self.label_take),
+                                        ("📂 Importar audio…", self.import_audio),
+                                        ("⧉ Duplicar", self.dup_take),
+                                        ("🗑 Borrar", self.del_take),
+                                        ("♻ Papelera", self.open_trash))):
+            ttk.Button(tb, text=txt, command=cmd, width=16).grid(row=i // 2, column=i % 2,
+                                                                  sticky="we", padx=1, pady=1)
         self.fx_var = tk.BooleanVar(value=True)
-        ttk.Checkbutton(tb, text="Aplicar voz y limpieza a esta toma", variable=self.fx_var,
-                        command=self._fx_toggle).grid(row=3, column=0, columnspan=2, sticky="w")
+        ttk.Checkbutton(tb, text="Aplicar voz y limpieza", variable=self.fx_var,
+                        style="TCheckbutton", command=self._fx_toggle).grid(row=3, column=0,
+                                                                            columnspan=2, sticky="w")
 
-        vw = ttk.Frame(right)
-        vw.pack(fill="x")
+        # vista húmeda / etiquetas
+        vw = ttk.Frame(right, style="Surface.TFrame")
+        vw.pack(fill="x", padx=12, pady=(0, 6))
         self.wet_var = tk.BooleanVar(value=True)
         ttk.Checkbutton(vw, text="Ver / oír con voz y limpieza", variable=self.wet_var,
-                        command=self.refresh_wave).pack(side="left")
-        self.sel_lbl = ttk.Label(vw, text="", foreground="#36c")
+                        style="TCheckbutton", command=self.refresh_wave).pack(side="left")
+        self.sel_lbl = ttk.Label(vw, text="", style="Muted.TLabel")
         self.sel_lbl.pack(side="left", padx=12)
-        self.info_lbl = ttk.Label(vw, text="", foreground="#666")
+        self.info_lbl = ttk.Label(vw, text="", style="Muted.TLabel")
         self.info_lbl.pack(side="right")
 
-        self.wave = tk.Canvas(right, height=220, bg="#0d1117", highlightthickness=0)
-        self.wave.pack(fill="both", expand=True, pady=4)
+        # forma de onda
+        self.wave = tk.Canvas(right, height=200, bg="#0e1118", highlightthickness=0,
+                              highlightbackground=COLOR_BORDER)
+        self.wave.pack(fill="both", expand=True, padx=12, pady=(0, 6))
         self.wave.bind("<Configure>", lambda e: self.draw_wave())
         self.wave.bind("<Button-1>", self._wave_down)
         self.wave.bind("<Shift-Button-1>", self._wave_extend)
@@ -1021,38 +1101,11 @@ class Studio:
         self.wave.bind("<Button-4>", lambda e: self._zoom(0.8, e.x))
         self.wave.bind("<Button-5>", lambda e: self._zoom(1.25, e.x))
 
-        r1 = ttk.Frame(right)
-        r1.pack(fill="x")
-        ttk.Label(r1, text="Selección:", width=10).pack(side="left")
-        for txt, cmd in (("✂ Cortar", self.cut), ("Copiar", self.copy), ("Pegar", self.paste),
-                         ("Borrar", lambda: self.edit(ed.delete, True)),
-                         ("Recortar a selección", lambda: self.edit(ed.trim_to, True)),
-                         ("Silenciar", lambda: self.edit(ed.silence, True)),
-                         ("Insertar silencio…", self.insert_silence),
-                         ("Invertir", lambda: self.edit(ed.reverse, True)),
-                         ("Todo", self.select_all)):
-            ttk.Button(r1, text=txt, command=cmd).pack(side="left", padx=1)
-        r2 = ttk.Frame(right)
-        r2.pack(fill="x", pady=2)
-        ttk.Label(r2, text="Procesar:", width=10).pack(side="left")
-        for txt, cmd in (("Fade in", lambda: self.edit(ed.fade_in, True)),
-                         ("Fade out", lambda: self.edit(ed.fade_out, True)),
-                         ("Ganancia…", self.gain_dialog),
-                         ("Normalizar", lambda: self.edit(ed.normalize, False)),
-                         ("Auto-recortar", lambda: self.edit(lambda x, a, b: ed.auto_trim(x, self.project.sr), False)),
-                         ("🧹 Limpiar toma", self.bake_cleanup),
-                         ("⭳ Fijar voz en toma nueva", self.bounce_take)):
-            ttk.Button(r2, text=txt, command=cmd).pack(side="left", padx=1)
-        r3 = ttk.Frame(right)
-        r3.pack(fill="x")
-        ttk.Label(r3, text="Ver:", width=10).pack(side="left")
-        for txt, cmd in (("↶ Deshacer", self.undo_edit), ("↷ Rehacer", self.redo_edit),
-                         ("Zoom a selección", self.zoom_sel), ("Zoom total", self.zoom_all),
-                         ("💾 Exportar selección…", self.export_selection)):
-            ttk.Button(r3, text=txt, command=cmd).pack(side="left", padx=1)
-        ttk.Label(right, text="Arrastra = seleccionar · clic = cursor · Shift+clic = extender · doble clic = todo · "
-                              "sin selección, Ganancia y Normalizar actúan sobre toda la toma",
-                  foreground="#666").pack(anchor="w")
+        # botones de edición / procesar / ver
+        self._build_edit_toolbar(right)
+
+        # barra de transporte grande (estudio)
+        self._build_transport()
 
 
     # ------------------------------------------------------------------ acerca de / sistema
@@ -1092,6 +1145,98 @@ class Studio:
         except Exception as ex:
             lines.append(f"\nAudio: error al listar dispositivos ({ex})")
         messagebox.showinfo(APP, "\n".join(lines), parent=self.root)
+
+    def _build_audio_bar(self, parent):
+        """Barra de control de audio (dispositivos, latencia, medidor, salud)."""
+        bar = ttk.LabelFrame(parent, text="Audio", style="TLabelframe")
+        bar.pack(fill="x", pady=(0, 8))
+
+        # fila 1: tipo, mic, salida, refrescar
+        r1 = ttk.Frame(bar, style="Surface.TFrame")
+        r1.pack(fill="x", padx=8, pady=(6, 2))
+        ttk.Label(r1, text="Tipo:", style="Muted.TLabel").pack(side="left")
+        self.api_cb = ttk.Combobox(r1, values=aio.API_FILTERS, state="readonly", width=24)
+        self.api_cb.current(0)
+        self.api_cb.pack(side="left", padx=(4, 10))
+        self.api_cb.bind("<<ComboboxSelected>>", lambda e: self._fill_devices())
+        ttk.Label(r1, text="Mic:", style="Muted.TLabel").pack(side="left")
+        self.in_cb = ttk.Combobox(r1, state="readonly", width=34)
+        self.in_cb.pack(side="left", padx=(4, 10))
+        ttk.Label(r1, text="Salida:", style="Muted.TLabel").pack(side="left")
+        self.out_cb = ttk.Combobox(r1, state="readonly", width=34)
+        self.out_cb.pack(side="left", padx=(4, 10))
+        self.out_cb.bind("<<ComboboxSelected>>", lambda e: self._out_changed())
+        ttk.Button(r1, text="🔄 Refrescar", command=self.refresh_devices).pack(side="left", padx=6)
+
+        # fila 2: latencia, encender, monitor, medidor, salud, limpieza
+        r2 = ttk.Frame(bar, style="Surface.TFrame")
+        r2.pack(fill="x", padx=8, pady=(2, 6))
+        ttk.Label(r2, text="Latencia:", style="Muted.TLabel").pack(side="left")
+        self.lat_cb = ttk.Combobox(r2, values=list(aio.LATENCY_MODES), state="readonly", width=22)
+        self.lat_cb.current(0)
+        self.lat_cb.pack(side="left", padx=(4, 12))
+        self.power_btn = ttk.Button(r2, text="▶ Encender audio", command=self.toggle_audio)
+        self.power_btn.pack(side="left")
+        self.mon_var = tk.BooleanVar(value=True)
+        ttk.Checkbutton(r2, text="Monitor en vivo", variable=self.mon_var,
+                        style="TCheckbutton",
+                        command=lambda: self.audio.set_monitor(self.mon_var.get())).pack(side="left", padx=8)
+        self.meter = tk.Canvas(r2, width=170, height=12, bg=COLOR_INPUT, highlightthickness=0)
+        self.meter.pack(side="left", padx=10)
+        self.health_lbl = tk.Label(r2, text="● apagado", bg=COLOR_SURFACE, fg=COLOR_TEXT_DIM,
+                                   font=("Segoe UI", 9))
+        self.health_lbl.pack(side="left", padx=6)
+        self.clean_btn = tk.Button(r2, text="🧹 Limpieza: OFF", command=self.open_cleanup,
+                                   bg=COLOR_SURFACE, fg=COLOR_TEXT_DIM, activebackground=COLOR_BORDER,
+                                   activeforeground=COLOR_TEXT, relief="flat", bd=0,
+                                   font=("Segoe UI", 9), padx=6)
+        self.clean_btn.pack(side="left", padx=8)
+
+        self._fill_devices()
+
+    def _build_edit_toolbar(self, parent):
+        """Barra de botones de edición, procesamiento y vista debajo de la forma de onda."""
+        cont = ttk.Frame(parent, style="Surface.TFrame")
+        cont.pack(fill="x", padx=12, pady=(0, 10))
+
+        # fila: selección
+        r1 = ttk.Frame(cont, style="Surface.TFrame")
+        r1.pack(fill="x", pady=(0, 3))
+        ttk.Label(r1, text="Selección:", style="Muted.TLabel").pack(side="left")
+        for txt, cmd in (("✂ Cortar", self.cut), ("Copiar", self.copy), ("Pegar", self.paste),
+                         ("Borrar", lambda: self.edit(ed.delete, True)),
+                         ("Recortar", lambda: self.edit(ed.trim_to, True)),
+                         ("Silenciar", lambda: self.edit(ed.silence, True)),
+                         ("Insertar silencio…", self.insert_silence),
+                         ("Invertir", lambda: self.edit(ed.reverse, True)),
+                         ("Todo", self.select_all)):
+            ttk.Button(r1, text=txt, command=cmd).pack(side="left", padx=1)
+
+        # fila: procesar
+        r2 = ttk.Frame(cont, style="Surface.TFrame")
+        r2.pack(fill="x", pady=(0, 3))
+        ttk.Label(r2, text="Procesar:", style="Muted.TLabel").pack(side="left")
+        for txt, cmd in (("Fade in", lambda: self.edit(ed.fade_in, True)),
+                         ("Fade out", lambda: self.edit(ed.fade_out, True)),
+                         ("Ganancia…", self.gain_dialog),
+                         ("Normalizar", lambda: self.edit(ed.normalize, False)),
+                         ("Auto-recortar", lambda: self.edit(lambda x, a, b: ed.auto_trim(x, self.project.sr), False)),
+                         ("🧹 Limpiar toma", self.bake_cleanup),
+                         ("⭳ Fijar voz", self.bounce_take)):
+            ttk.Button(r2, text=txt, command=cmd).pack(side="left", padx=1)
+
+        # fila: deshacer / rehacer / zoom / exportar
+        r3 = ttk.Frame(cont, style="Surface.TFrame")
+        r3.pack(fill="x", pady=(0, 3))
+        ttk.Label(r3, text="Ver:", style="Muted.TLabel").pack(side="left")
+        for txt, cmd in (("↶ Deshacer", self.undo_edit), ("↷ Rehacer", self.redo_edit),
+                         ("Zoom a selección", self.zoom_sel), ("Zoom total", self.zoom_all),
+                         ("💾 Exportar selección…", self.export_selection)):
+            ttk.Button(r3, text=txt, command=cmd).pack(side="left", padx=1)
+
+        ttk.Label(parent, text="Arrastra = seleccionar · clic = cursor · Shift+clic = extender · doble clic = todo · "
+                               "sin selección, Ganancia y Normalizar actúan sobre toda la toma",
+                  style="Small.Muted.TLabel").pack(side="bottom", padx=12, pady=(0, 4), anchor="w")
 
     def _build_transport(self):
         """Barra de grabación grande, estilo estudio."""
@@ -2748,10 +2893,7 @@ def _fatal(text):
 def main():
     load_user_presets()
     root = tk.Tk()
-    try:
-        ttk.Style().theme_use("vista")
-    except tk.TclError:
-        pass
+    _setup_ttk_styles()
 
     def report(exc, val, tb):  # errores dentro de botones/menús: se registran, la app sigue
         import traceback

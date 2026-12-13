@@ -140,6 +140,34 @@ Voice_Distort_V1\
 
 ---
 
+## 5. Mejoras de interfaz gráfica y distribución (v2.0)
+
+### Nuevo sistema de diseño visual
+- **Tema oscuro profesional**: paleta de colores coordinada (fondos `#121418`, paneles `#1b1e26`, superficies `#222630`, acento cian `#4fc3f7`).
+- **Tipografía unificada**: Segoe UI para la interfaz, Consolas para números y tiempo.
+- **Estilos ttk personalizados**: frames, labels, comboboxes, checkbuttons, notebook y botones con colores consistentes y estados hover/pressed.
+
+### Distribución reorganizada
+- **Barra de audio superior**: tipo de API, micrófono, salida, latencia, botón encender/apagar, monitor en vivo, medidor de nivel, indicador de salud y acceso rápido a limpieza — todo en dos filas ordenadas.
+- **Panel izquierdo (Guion)**: tarjeta dedicada con encabezado, botones + Línea / Importar, tabla de líneas con columnas claras (#, Personaje, Texto, TC guía, Tomas) y botones de acción bajo la tabla.
+- **Panel derecho (Estación de grabación/edición)**:
+  - Cabecera con personaje y selector de voz.
+  - Prompter de texto grande y legible.
+  - Opciones de grabación (cuenta atrás, sonar guía, auto-recortar, avanzar línea).
+  - Lista de tomas con botones de acción (usar para exportar, etiquetar, importar, duplicar, borrar, papelera).
+  - Vista húmeda/seca y etiquetas de selección/info.
+  - **Forma de onda más grande** con fondo oscuro y cursor de reproducción visible.
+- **Barra de herramientas de edición**: tres filas organizadas (Selección, Procesar, Ver) con botones agrupados lógicamente.
+- **Barra de transporte inferior**: controles grandes de grabación (R, P, Esc, espacio), seguimiento, regrabar, punch-in, rápida, podcast, bucle, inicio, y display de tiempo grande.
+
+### Mejoras de usabilidad
+- Colores semánticos: verde (audio OK), ámbar (pausa), rojo (grabación/error), cian (reproducción), morado (bucle).
+- Medidor de nivel con cambio de color según intensidad (verde → amarillo → rojo).
+- Botones del transporte con estilo de consola de estudio (fondo oscuro, colores de acento).
+- Tooltips y leyendas claras para cada sección.
+
+---
+
 ## 5. Funcionalidades sugeridas para futuras versiones
 
 - **Vista de espectrograma** en la forma de onda (visualización de frecuencia vs tiempo).
