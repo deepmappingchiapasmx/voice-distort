@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vozloca"
+version = "0.1.0"
+description = "VozLoca Studio: real-time voice transformation, dubbing and podcast studio"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "Estanyol (Deep Mapping)", email = "deepmapping.chiapas@gmail.com" },
+]
+keywords = ["vozloca", "voice", "audio", "dubbing", "podcast", "dsp"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: OS Independent",
+    "Topic :: Multimedia :: Sound/Audio",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "sounddevice>=0.4.6",
+    "soundfile>=0.12",
+]
+
+[project.scripts]
+vozloca = "vozloca:main"
+
+[project.urls]
+Homepage = "https://github.com/deepmappingchiapasmx/voice-distort"
+Repository = "https://github.com/deepmappingchiapasmx/voice-distort"
+
+# Flat layout: the application is a set of top-level modules, not a package.
+[tool.setuptools]
+py-modules = [
+    "vozloca",
+    "dsp",
+    "audio_io",
+    "audio_worker",
+    "project",
+    "editing",
+    "paths",
+]

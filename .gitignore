@@ -6,6 +6,7 @@ venv/
 # Python
 __pycache__/
 *.py[cod]
+*.egg-info/
 
 # Datos locales del usuario (no se versionan)
 Proyectos/
